@@ -1,0 +1,3 @@
+# Dependencias previstas para Data Engineering.
+beautifulsoup4
+pandas
