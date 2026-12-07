@@ -1,0 +1,115 @@
+{
+  "fuentes": {
+    "master": "docs/prompts_scraping.md, Fase 1.3, sección 7 — Delimitación geográfica",
+    "icasas": "docs/inspeccion_icasas.md — nombres individuales y convenciones de acentuación",
+    "plusvalia": "docs/auditoria_filtros_plusvalia.md — rótulos exactos guardados",
+    "criterio": "Las variantes sin tildes son equivalencias ortográficas por normalización Unicode. Las rutas del portal no se usan como alias en texto libre."
+  },
+  "parroquias": [
+    {
+      "nombre": "Conocoto",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Alangasí",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": [
+        "Alangasi"
+      ]
+    },
+    {
+      "nombre": "Amaguaña",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": [
+        "Amaguana"
+      ]
+    },
+    {
+      "nombre": "Guangopolo",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "La Merced",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Píntag",
+      "territorio": "Distrito Metropolitano de Quito",
+      "fuente": "master",
+      "variantes": [
+        "Pintag"
+      ]
+    },
+    {
+      "nombre": "Sangolquí",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": [
+        "Sangolqui"
+      ]
+    },
+    {
+      "nombre": "San Rafael",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "San Pedro de Taboada",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Cotogchoa",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Rumipamba",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Fajardo",
+      "territorio": "Cantón Rumiñahui",
+      "fuente": "master",
+      "variantes": []
+    }
+  ],
+  "sectores": [
+    {
+      "nombre": "La Armenia",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "Mirasierra",
+      "fuente": "master",
+      "variantes": []
+    },
+    {
+      "nombre": "La Colina",
+      "fuente": "master",
+      "variantes": []
+    }
+  ],
+  "zonas_generales": [
+    "Los Chillos",
+    "Valle de Los Chillos",
+    "Quito",
+    "Rumiñahui",
+    "Pichincha",
+    "Ecuador"
+  ]
+}
