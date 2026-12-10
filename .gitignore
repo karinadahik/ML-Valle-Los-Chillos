@@ -34,7 +34,5 @@ data/raw/*
 !/data/geospatial/.gitkeep
 /data/interim/*
 !/data/interim/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-/models/*
-!/models/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep

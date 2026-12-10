@@ -34,7 +34,7 @@ El piloto lee las páginas 1 y 2 de `data/raw_html/plusvalia/`. Beautiful Soup l
 
 La superficie cubierta del portal puede diferir de la superficie construida según el criterio de medición. Se conserva `CFT100` únicamente en `total_m2` y el terreno queda nulo. No se derivan superficies mediante restas. Para las variables binarias, un futuro valor 1 requerirá presencia explícita y 0 requerirá ausencia explícita. En el piloto quedan nulas.
 
-La ubicación Los Chillos, Quito proviene de la taxonomía del portal. Los 59 registros quedan pendientes de validación contra la delimitación del Chat Master. El piloto no asigna parroquias ni sectores a partir de esa etiqueta general. Las direcciones, coordenadas y contactos no se incorporan a las salidas.
+La ubicación Los Chillos, Quito proviene de la taxonomía del portal. En esta etapa, los 59 registros quedaron pendientes de validación contra la delimitación del estudio. El piloto no asignó parroquias ni sectores a partir de esa etiqueta general. Las direcciones, coordenadas y contactos quedaron fuera de las salidas.
 
 El filtro de texto acepta un vocabulario limitado de términos inmobiliarios y geográficos. Cuando detecta vocabulario, números o signos fuera del patrón permitido, deja el campo vacío. Para los enlaces conserva únicamente rutas reales del DOM cuyo prefijo técnico y cuyo texto también pasan el filtro. Ocho URL y dos títulos se conservaron. Esta política reduce la cobertura de texto y de enlaces. Las URL se validaron por su estructura local y no mediante navegación.
 

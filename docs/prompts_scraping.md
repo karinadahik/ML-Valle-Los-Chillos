@@ -949,3 +949,237 @@ No hagas commit ni push. Entrega un resumen compacto.
 > - No establecer umbrales arbitrarios para eliminar propiedades.
 > - Reportar el impacto de la limpieza por portal para identificar posibles sesgos de selección.
 > - Mantener los casos pendientes separados, sin incorporarlos automáticamente al dataset de entrenamiento.
+
+## Fase 4.1 — Detección de duplicados físicos
+
+> Entradas:
+>
+> - data/interim/dataset_limpio.csv (1407 registros).
+> - data/interim/dataset_pendiente_revision.csv (217 registros).
+> - Registros de limpieza y normalización geográfica.
+>
+> Crea src/cleaning/detectar_duplicados.py.
+>
+> 1. Detecta posibles viviendas repetidas dentro de cada portal y entre portales, incluyendo coincidencias con los registros pendientes.
+> 2. Genera candidatos mediante blocking flexible por tipo de vivienda, ubicación y características numéricas. No descartes automáticamente candidatos con valores faltantes o parroquias desconocidas.
+> 3. Compara superficies equivalentes, dormitorios, baños, estacionamientos, ubicación, precio y demás características disponibles mediante tolerancias documentadas.
+> 4. Utiliza TF-IDF y similitud coseno para comparar títulos y descripciones depuradas. Evita que textos comerciales genéricos dominen la similitud.
+> 5. No consideres el precio idéntico ni la coincidencia de características numéricas como evidencia suficiente de identidad física.
+> 6. Clasifica candidatos por confianza alta, media y baja mediante reglas interpretables. No presentes estas categorías como probabilidades.
+> 7. Detecta agrupaciones potenciales y evita fusiones transitivas injustificadas.
+> 8. Revisa específicamente los IDs 151290646, 151306426 y 151200090.
+> 9. Verifica la resolución de las 35 inconsistencias numéricas confirmadas durante la auditoría, sin modificar datos.
+> 10. Genera una muestra reproducible de pares candidatos para validar las reglas y umbrales.
+>
+> Salidas:
+>
+> - data/interim/duplicados_candidatos.csv
+> - data/interim/deteccion_duplicados_registro.json
+> - docs/deteccion_duplicados.md
+>
+> Reporta candidatos por nivel de confianza, portal, método y posibles grupos de viviendas.
+>
+> Trabaja en modo diagnóstico. No elimines, fusiones ni modifiques registros todavía. No uses coordenadas, servicios externos ni datos personales.
+>
+> Reutiliza pandas, NumPy y Scikit-learn. Justifica cualquier dependencia adicional.
+>
+> Código sencillo, reproducible y ampliamente comentado en español. Añade pruebas unitarias, registra el prompt y proporciona comandos para mi ejecución personal.
+>
+> No hagas commit ni push. Entrega un resumen compacto.
+>
+> Consideraciones del Chat Master:
+>
+> - Evaluar comparaciones vectorizadas de todos los pares antes de implementar blocking complejo, dado el tamaño reducido del dataset.
+> - No interpretar información faltante como coincidencia ni como contradicción.
+> - Distinguir viviendas distintas pertenecientes al mismo proyecto inmobiliario.
+> - Validar una muestra de candidatos de cada nivel de confianza y también de pares descartados.
+> - Mantener identificadores de grupos potenciales para prevenir posteriormente Data Leakage entre entrenamiento y prueba.
+> - Evitar umbrales arbitrarios sin validación.
+> - Priorizar simplicidad, reproducibilidad y ahorro de tokens.
+
+## Fase 4.2 — Validación de duplicados físicos
+
+> La detección 4.1 queda aprobada como diagnóstico: 42.375 candidatos, 13 altos, 166 medios y 92 grupos preventivos.
+>
+> 1. Revisa los 179 pares altos y medios utilizando evidencia adicional de los HTML locales autorizados.
+> 2. Revisa una muestra reproducible independiente de pares bajos y descartados para detectar posibles falsos negativos. Distingue esta muestra de la utilizada para ajustar las reglas.
+> 3. Clasifica los pares como misma vivienda confirmada, viviendas diferentes o identidad indeterminada. No confundas puntuación alta con identidad confirmada.
+> 4. Analiza los 23 grupos con conexiones incompletas. Evita fusiones transitivas injustificadas y distingue grupos preventivos de grupos confirmados.
+> 5. Investiga la ausencia de candidatos altos entre portales y la elevada cantidad de candidatos bajos de iCasas.
+> 6. Revisa específicamente los tres anuncios 151290646, 151306426 y 151200090.
+> 7. Detalla las 35 inconsistencias numéricas pendientes y propone su resolución individual, distinguiendo variables predictoras inválidas de precios objetivo no verificables.
+> 8. Genera una estimación conservadora de viviendas únicas y documenta sus limitaciones.
+>
+> Genera:
+>
+> - data/interim/duplicados_validados.csv
+> - data/interim/validacion_duplicados_registro.json
+> - docs/validacion_duplicados.md
+>
+> Si no existe evidencia suficiente, conserva el caso como indeterminado. No inventes etiquetas ni presentes la concordancia como exactitud sin referencias independientes.
+>
+> No fusiones, elimines ni modifiques anuncios todavía. No uses servicios externos, coordenadas ni datos personales.
+>
+> Reutiliza funciones existentes. Código sencillo, reproducible y ampliamente comentado en español. Añade pruebas, registra el prompt y proporciona comandos para mi ejecución personal.
+>
+> No hagas commit ni push. Entrega un resumen compacto.
+>
+> Consideraciones adicionales:
+>
+> - Priorizar reglas reproducibles y limitar la revisión individual a casos ambiguos.
+> - No incorporar nuevos algoritmos de clustering ni clasificadores supervisados.
+> - Mantener grupos preventivos para la futura separación de entrenamiento, prueba y validación cruzada.
+> - Proponer una resolución definitiva para las 35 inconsistencias numéricas.
+> - Documentar los criterios y limitaciones del muestreo.
+> - Redactar la documentación técnica con estilo académico, sin referencias a la organización interna de los chats. Conservar los prompts originales como evidencia del uso de IA.
+> - Evitar experimentación adicional que no aporte beneficios metodológicos significativos.
+
+## Fase 4.2.1 — Validación complementaria de duplicados físicos
+
+> El Chat Master aprueba una última comprobación focalizada antes de cerrar la deduplicación.
+>
+> Reutiliza los scripts, datasets y registros de las fases 4.1 y 4.2.
+>
+> ## Tareas
+>
+> 1. Audita la cobertura de los 61 HTML: anuncios representados, coincidencias por source + listing_id y disponibilidad de evidencia adicional.
+> 2. Revisa los 13 candidatos altos, los 19 pares con referencias de galerías compartidas y los mejores candidatos entre portales. Identifica qué impidió confirmar su identidad física.
+> 3. Busca códigos internos de propiedades, referencias comerciales e identificadores de fotografías. Distingue identificadores de viviendas, publicaciones y proyectos. Evalúa la reutilización de galerías sin descargar imágenes.
+> 4. Compara el TF-IDF original con TF-IDF por n-gramas de caracteres (char_wb, rango inicial 3–5) y similitud coseno. Reporta diferencias en candidatos y capacidad de recuperación. Utiliza Levenshtein únicamente si aporta evidencia complementaria relevante.
+> 5. Genera controles sintéticos reproducibles:
+>    - Positivos: copias con cambios de identificador, precio, texto y valores faltantes.
+>    - Negativos: anuncios sintéticos de viviendas distintas con características similares.
+>
+>    Separa los controles de ajuste y evaluación, evitando compartir anuncios base entre ambos conjuntos. Evalúa independientemente la recuperación de candidatos y su clasificación. No incorpores registros sintéticos al dataset real ni interpretes sus métricas como exactitud sobre duplicados reales.
+> 6. Comprueba si existen fotografías locales autorizadas. Evalúa pHash y distancia de Hamming únicamente si se cumple esta condición; en caso contrario, documenta su inviabilidad sin implementar el método.
+> 7. Genera una muestra de 20–30 pares prioritarios para mi revisión personal, incluyendo candidatos altos, coincidencias entre portales, galerías compartidas y nuevos candidatos relevantes. Presenta atributos comparables, evidencias, discrepancias y campos vacíos para mi decisión: misma vivienda, viviendas diferentes o indeterminado.
+>
+> ## Salidas
+>
+> - data/interim/deduplicacion_complementaria_registro.json
+> - data/interim/muestra_revision_manual.csv
+> - docs/deduplicacion_complementaria.md
+>
+> Reporta cobertura de HTML, evidencias nuevas, comparación de métodos, métricas sintéticas y limitaciones.
+>
+> No fuerces confirmaciones, elimines registros, modifiques los originales, descargues imágenes, utilices coordenadas, datos personales ni servicios externos.
+>
+> Código sencillo, reproducible y ampliamente comentado en español. Reutiliza dependencias existentes y justifica cualquier incorporación. Mantén redacción académica en la documentación.
+>
+> Añade pruebas unitarias, registra el prompt y proporciona los comandos para mi ejecución personal.
+>
+> No hagas commit ni push. Entrega un resumen compacto. No avances a la Fase 4.3.
+
+# Fase 4.3 — Cierre definitivo de ingeniería de datos
+
+El equipo ha decidido cerrar la etapa de experimentación y comenzar Machine Learning. Se realizó una revisión documental asistida por IA de los 27 pares de `muestra_revision_manual.csv`, contrastándolos con el dataset.
+
+## 1. Cierre de deduplicación
+
+Incorpora las siguientes conclusiones de la revisión:
+
+- Pares 1, 2, 5, 12, 13 y 21: duplicados probables, no confirmados físicamente.
+- Par 22: candidato especialmente sólido entre portales, correspondiente a los anuncios `151720666` de Plusvalía y `ac6d-a26e-19c499a-69362c485c11-787f` de iCasas. Coinciden precio, ubicación, descripción y características poco comunes.
+- Para el par 22, conserva en el dataset principal el registro con mayor calidad y completitud. Separa el otro como duplicado probable, conservando su trazabilidad y posibilidad de recuperación.
+- Conserva los demás anuncios elegibles cuando no exista evidencia suficiente para excluirlos.
+- Documenta individualmente la revisión de los 27 pares, utilizando la evidencia disponible. No inventes confirmaciones de identidad física ni validaciones humanas.
+- Mantén los grupos preventivos para controlar la fuga de información.
+- No realices nuevos experimentos de deduplicación.
+
+## 2. Correcciones finales
+
+- Revisa y resuelve las 35 inconsistencias numéricas identificadas anteriormente, siguiendo la evidencia documentada.
+- Revisa los precios de USD 350 y USD 580 de los anuncios de iCasas:
+  - `3ddd-85fb-e508c5f0-556a994bce88-415a`
+  - `2e19-bedd-f9c987d6-7cb11414950-1273`
+- Si no existe evidencia suficiente de que representan precios completos de venta, sepáralos como pendientes.
+- Mantén separado el anuncio de USD 1.
+- Conserva los valores extremos plausibles.
+- No imputes, escales, codifiques ni realices Feature Selection todavía.
+- Mantén el esquema original de 27 columnas.
+
+## 3. Dataset definitivo
+
+Implementa `src/cleaning/construir_dataset_final.py`.
+
+Genera:
+
+- `data/processed/dataset_final.csv`
+- `data/processed/grupos_preventivos.csv`
+- `data/interim/dataset_pendiente_final.csv`
+- `data/interim/duplicados_reservados.csv`
+- `data/interim/construccion_final_registro.json`
+- `docs/dataset_final.md`
+- `docs/diccionario_datos.md`
+
+Garantiza:
+
+- Integridad y trazabilidad de los 1.624 anuncios originales.
+- Identificadores únicos por `source + listing_id`.
+- Precio objetivo positivo y elegibilidad territorial.
+- Correspondencia exacta entre el dataset final y los grupos preventivos.
+- Identificadores individuales para anuncios sin relaciones.
+- Conservación de los originales.
+- Ausencia de datos personales en los archivos destinados al modelado y entrega.
+- Reporte de anuncios finales, pendientes, reservados y excluidos.
+- Documentación de valores faltantes, unidades y significado de las 27 variables.
+
+No presentes el número de anuncios finales como número confirmado de viviendas físicamente únicas.
+
+## 4. Reorganización del proyecto
+
+El proyecto utilizará un notebook principal de Google Colab como informe académico y pipeline de Machine Learning.
+
+Revisa la estructura actual:
+
+- Conserva scripts, configuraciones, pruebas y documentación necesarios para reproducir la ingeniería de datos.
+- Conserva `notebooks/` para el notebook principal.
+- Elimina únicamente carpetas estructurales vacías que resulten redundantes con el nuevo enfoque.
+- Evalúa `models/`, `reports/`, `src/modeling/`, `src/evaluation/` y `src/preprocessing/`. Si contienen únicamente marcadores vacíos y no tienen referencias necesarias, pueden retirarse.
+- No elimines datos originales, registros históricos, scripts funcionales ni evidencias de las decisiones metodológicas.
+- No elimines el entorno virtual local.
+- Mantén los archivos restringidos y voluminosos fuera de Git.
+
+## 5. Documentación académica
+
+Actualiza `README.md` y los documentos técnicos para utilizar una redacción académica y profesional desde la perspectiva del equipo.
+
+- Elimina referencias innecesarias al Chat Master, aprobaciones entre chats e instrucciones internas de trabajo.
+- Conserva `AGENTS.md` como archivo de instrucciones internas.
+- Conserva íntegro el registro histórico de prompts.
+- Verifica el requisito de incluir los prompts como comentarios en el código correspondiente.
+- Actualiza las instrucciones de reproducción.
+- Documenta las limitaciones de deduplicación, geolocalización y reutilización de datos.
+
+## 6. Validación y entrega
+
+Añade pruebas unitarias y verifica la integridad de las salidas.
+
+Entrega un resumen compacto con:
+
+- Cantidad definitiva de anuncios.
+- Distribución por portal y tipo de vivienda.
+- Correcciones aplicadas.
+- Registros reservados, pendientes y excluidos.
+- Número y tamaños de grupos preventivos.
+- Archivos creados, modificados y carpetas retiradas.
+- Porcentajes de valores faltantes.
+- Comandos para mi ejecución personal.
+
+Prioriza simplicidad, rapidez, reproducibilidad y ahorro de tokens.
+
+No implementes todavía modelos predictivos. No hagas commit ni push automáticamente.
+
+El objetivo es cerrar ingeniería de datos en esta fase y comenzar inmediatamente el notebook de Machine Learning.
+
+Decisiones definitivas de reorganización aprobadas tras revisar el ZIP:
+
+- Elimina las carpetas models/, reports/, src/preprocessing/, src/modeling/ y src/evaluation/, incluyendo sus marcadores vacíos. Se ha comprobado que no contienen código funcional en el ZIP revisado. Verifica que esto siga siendo cierto en el estado actual.
+- Actualiza AGENTS.md, README.md, .gitignore y docs/arquitectura.md para reflejar la nueva estructura.
+- Todo el preprocesamiento, Feature Selection, entrenamiento, optimización, evaluación y visualizaciones se desarrollará en un notebook principal de Colab.
+- Conserva notebooks/, tests/, config/, docs/ y los scripts funcionales de ingeniería de datos.
+- Excluye del dataset final los duplicados probables cuya reserva se ha aprobado, conservando su registro auxiliar para trazabilidad.
+- No repitas las investigaciones anteriores ni abras nuevas fases de experimentación.
+- Simplifica la estructura y cierra definitivamente la ingeniería de datos.
+
+Estas decisiones están aprobadas. Procede con la implementación, pruebas y generación del dataset final. No hagas commit ni push automáticamente.

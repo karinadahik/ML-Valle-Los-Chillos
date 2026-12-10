@@ -138,4 +138,4 @@ El denominador es 304 en cada fuente. Incluye el anuncio de desarrollo. En el DO
 - Los 277 pares de coordenadas tienen visibilidad nula. Su precisión y permiso de uso siguen pendientes. Los valores de los pares quedaron en los HTML originales.
 - Se leyeron los 11 archivos y no se registraron errores de lectura, desajustes de identificadores ni estructuras inesperadas en las comprobaciones de la auditoría.
 
-La inspección sigue limitada a archivos locales y a resultados agregados. El extractor definitivo queda pendiente de la revisión y del esquema de 27 variables del Chat Master.
+La inspección se limitó a archivos locales y resultados agregados. El extractor posterior se construyó con el esquema común de 27 variables.
