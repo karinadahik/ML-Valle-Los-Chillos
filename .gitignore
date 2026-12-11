@@ -36,3 +36,22 @@ data/raw/*
 !/data/interim/.gitkeep
 /data/processed/*
 !/data/processed/.gitkeep
+
+# Entorno virtual y archivos temporales
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Credenciales
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Datos pendientes de autorización
+data/raw_html/
+data/geospatial/
